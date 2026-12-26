@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深度學習報告 — DigitCNN-Lite &amp; FaceDet-Micro 互動展示</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">DL</div>
+        <div>
+          <div class="brand-title">深度學習雙任務互動展示</div>
+          <div class="brand-sub">DigitCNN-Lite（MNIST）&amp; FaceDet-Micro（WIDER FACE）｜純前端即時推論</div>
+        </div>
+      </div>
+      <nav class="nav-tabs" aria-label="主要頁面導覽">
+        <button class="nav-btn active" data-view="view-overview">1. 專題總覽</button>
+        <button class="nav-btn" data-view="view-digit">2. 手寫數字辨識</button>
+        <button class="nav-btn" data-view="view-face">3. 人臉偵測</button>
+        <button class="nav-btn" data-view="view-metrics">4. 實驗數據與驗證</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 畫面 1：專題總覽與架構 ==================== -->
+    <section id="view-overview" class="view active">
+      <div class="hero">
+        <span class="hero-badge">人工智慧專題｜作業 2：深度學習之應用</span>
+        <h1>深度學習雙任務網路設計與互動展示</h1>
+        <p>
+          以純 C#（<code>csc.exe</code>）底層實作並訓練兩個輕量級卷積神經網路，再將實測權重匯出為
+          純原生 JavaScript（<code>Float32Array</code>）推論引擎。所有影像運算皆於您的瀏覽器本機即時執行，
+          不上傳任何圖片，亦可直接部署至 <strong>GitHub Pages</strong>。
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-light" data-goto="view-digit">試玩手寫數字辨識 →</button>
+          <button class="btn btn-outline-light" data-goto="view-face">試玩人臉偵測 →</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card accent-green">
+          <div class="kpi-num">99.28%</div>
+          <div class="kpi-label">MNIST 官方測試集準確率</div>
+          <div class="kpi-sub">10,000 張僅誤判 72 張</div>
+        </div>
+        <div class="kpi-card accent-blue">
+          <div class="kpi-num">35.43%</div>
+          <div class="kpi-label">WIDER FACE AP@0.50</div>
+          <div class="kpi-sub">未見測試集 n = 222</div>
+        </div>
+        <div class="kpi-card accent-blue">
+          <div class="kpi-num">70.03%</div>
+          <div class="kpi-label">WIDER FACE AP@0.30</div>
+          <div class="kpi-sub">TP Mean IoU = 0.652</div>
+        </div>
+        <div class="kpi-card accent-amber">
+          <div class="kpi-num">190,340</div>
+          <div class="kpi-label">雙模型合計總參數量</div>
+          <div class="kpi-sub">零外部框架純原生推論</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">任務一架構：DigitCNN-Lite（手寫數字分類）</h2>
+            <p class="card-desc">輸入 28×28 灰階影像，經兩層 3×3 卷積與最大池化抽取特徵，再經 Dropout 與 Softmax 輸出 0–9 機率分布。</p>
+          </div>
+          <button class="btn btn-primary btn-sm" data-goto="view-digit">開啟畫板實測</button>
+        </div>
+        <div id="overview-digit-arch" class="svg-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">任務二架構：FaceDet-Micro（單階段雙錨點人臉偵測）</h2>
+            <p class="card-desc">輸入 96×96 Letterbox RGB 影像，經 5 階段 Conv-BN-LeakyReLU 下採樣至 6×6 網格，每格雙錨點預測人臉框與信心度。</p>
+          </div>
+          <button class="btn btn-primary btn-sm" data-goto="view-face">開啟圖片偵測</button>
+        </div>
+        <div id="overview-face-arch" class="svg-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">雙模型核心規格綜合比較</h2>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th>DigitCNN-Lite（手寫數字辨識）</th>
+                <th>FaceDet-Micro（人臉偵測）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>任務類型</strong></td><td>10 類別單標籤影像分類</td><td>單類別物件偵測與邊界框回歸</td></tr>
+              <tr><td><strong>資料集</strong></td><td>MNIST（54,000 訓 / 6,000 驗 / 10,000 測）</td><td>WIDER FACE 驗證集篩選（886 訓 / 222 測）</td></tr>
+              <tr><td><strong>輸入維度 / 參數量</strong></td><td><code>1×28×28</code>｜105,866 參數（423 KB）</td><td><code>3×96×96</code>｜84,474 參數（339 KB）</td></tr>
+              <tr><td><strong>損失函數</strong></td><td>Cross-Entropy Loss</td><td>座標 √w√h MSE + Obj/NoObj BCE</td></tr>
+              <tr><td><strong>訓練環境 / 耗時</strong></td><td>16 執行緒 CPU｜8 Epochs｜142.3 s</td><td>16 執行緒 CPU｜40 Epochs｜475.3 s</td></tr>
+              <tr><td><strong>測試效能與速度</strong></td><td>Accuracy <strong>99.28%</strong>｜1.258 ms/張</td><td>AP@0.50 <strong>35.43%</strong>｜18.24 ms/張（54.8 FPS）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 2：手寫數字辨識 ==================== -->
+    <section id="view-digit" class="view">
+      <div class="page-head">
+        <div>
+          <h2>手寫數字辨識工作室（DigitCNN-Lite）</h2>
+          <p>在左側畫板寫下 0–9 數字（支援滑鼠與觸控），或點選下方 MNIST 官方測試集真實樣本，即時觀察 CNN 辨識機率與 Conv1 特徵圖。</p>
+        </div>
+        <div id="digit-status-pill" class="status-pill">引擎載入中...</div>
+      </div>
+
+      <div class="studio-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">互動手寫畫板</h3>
+            <div class="flex-row">
+              <button class="btn btn-secondary btn-sm" id="btn-digit-clear">清除畫板</button>
+              <button class="btn btn-primary btn-sm" id="btn-digit-predict">立即辨識</button>
+            </div>
+          </div>
+
+          <div class="canvas-center">
+            <canvas id="digit-draw-canvas" width="280" height="280" class="draw-canvas" aria-label="手寫數字畫板"></canvas>
+          </div>
+
+          <div class="control-row">
+            <label for="digit-brush">筆刷粗細：<strong id="digit-brush-val">18</strong> px</label>
+            <input type="range" id="digit-brush" min="8" max="28" value="18" />
+          </div>
+
+          <div class="divider"></div>
+          <div class="sub-label">載入 MNIST 測試集真實樣本（t10k）：</div>
+          <div id="digit-sample-bar" class="sample-digit-bar"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">即時推論結果</h3>
+            <span id="digit-latency" class="latency-badge">延遲：— ms</span>
+          </div>
+
+          <div class="pred-banner">
+            <div class="pred-digit-box">
+              <div class="pred-digit-label">預測結果</div>
+              <div id="digit-pred-char" class="pred-digit-char">—</div>
+            </div>
+            <div class="pred-meta">
+              <div class="pred-conf-line">最高信心度：<strong id="digit-pred-conf">—</strong></div>
+              <div class="pred-note" id="digit-pred-note">請在左側畫板書寫數字，或點選測試集樣本。</div>
+              <div class="preview-row">
+                <div>
+                  <canvas id="digit-preview-canvas" width="28" height="28" class="preview-28"></canvas>
+                  <div class="preview-cap">置中後 28×28 輸入</div>
+                </div>
+                <div class="preview-info">
+                  前處理自動裁切筆畫外框、維持長寬比縮放至 <code>20×20</code> 並依質心對齊至 <code>28×28</code>，貼近 MNIST 官方分布。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-label" style="margin-top:14px;">各類別 Softmax 機率分布（0–9）</div>
+          <div id="digit-prob-bars" class="prob-bars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Conv1 第一層卷積特徵圖（16 Channels × 28×28，ReLU 啟動後）</h3>
+            <p class="card-desc">即時視覺化網路從手寫筆畫中萃取的邊緣、斜線與弧度響應；越亮代表該卷積核啟動越強。</p>
+          </div>
+        </div>
+        <div id="conv1-grid" class="conv1-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 3：人臉偵測 ==================== -->
+    <section id="view-face" class="view">
+      <div class="page-head">
+        <div>
+          <h2>人臉偵測工作室（FaceDet-Micro）</h2>
+          <p>選擇內建 WIDER FACE 未見測試影像，或拖放／上傳任意照片，於瀏覽器端即時執行 BatchNorm 融合卷積推論與 NMS 後處理。</p>
+        </div>
+        <div id="face-status-pill" class="status-pill">引擎載入中...</div>
+      </div>
+
+      <div class="studio-grid face-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">影像畫布與即時偵測框</h3>
+            <span id="face-latency" class="latency-badge">延遲：— ms</span>
+          </div>
+
+          <div id="face-dropzone" class="face-canvas-wrap">
+            <canvas id="face-display-canvas" width="480" height="480" class="face-canvas"></canvas>
+            <div class="drop-hint" id="face-drop-hint">可拖放圖片至此或點下方按鈕上傳</div>
+          </div>
+
+          <div class="legend-row">
+            <span><i class="swatch swatch-red"></i>模型預測框（紅框 + 信心度）</span>
+            <span><i class="swatch swatch-green"></i>Ground Truth 標註（僅內建測試圖）</span>
+            <span><i class="swatch swatch-heat"></i>6×6 網格 Objectness 熱度</span>
+          </div>
+
+          <div class="divider"></div>
+          <div class="sub-label">內建 WIDER FACE 未見測試影像（點選即時偵測）：</div>
+          <div id="face-sample-grid" class="face-sample-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">偵測控制面板</h3>
+            <label class="btn btn-primary btn-sm file-btn">
+              上傳本機照片
+              <input type="file" id="face-file-input" accept="image/*" hidden />
+            </label>
+          </div>
+
+          <div class="control-block">
+            <div class="control-row">
+              <label for="face-conf-slider">信心度門檻（Confidence）：<strong id="face-conf-val">0.70</strong></label>
+              <input type="range" id="face-conf-slider" min="0.15" max="0.95" step="0.01" value="0.70" />
+            </div>
+            <div class="control-row">
+              <label for="face-nms-slider">NMS 重疊抑制門檻（IoU）：<strong id="face-nms-val">0.40</strong></label>
+              <input type="range" id="face-nms-slider" min="0.20" max="0.70" step="0.01" value="0.40" />
+            </div>
+            <div class="toggle-list">
+              <label class="checkbox-inline"><input type="checkbox" id="face-show-gt" checked />顯示 Ground Truth 綠框</label>
+              <label class="checkbox-inline"><input type="checkbox" id="face-show-grid" />顯示 6×6 網格與 Objectness 熱圖</label>
+            </div>
+            <p class="hint-text">調整門檻滑桿時無須重新執行卷積，僅即時重跑解碼與 Greedy NMS（&lt; 0.2 ms）。</p>
+          </div>
+
+          <div class="divider"></div>
+          <div class="flex-row space-between" style="margin-bottom:6px;">
+            <span class="sub-label" style="margin:0;">偵測結果明細</span>
+            <span id="face-det-summary" class="mini-badge">0 張人臉</span>
+          </div>
+          <div id="face-det-list" class="det-list"></div>
+
+          <div class="divider"></div>
+          <div class="info-mini">
+            <strong>96×96 模型輸入預覽（Letterbox）：</strong>
+            <div class="flex-row" style="margin-top:6px; align-items:flex-start;">
+              <canvas id="face-96-preview" width="96" height="96" class="preview-96"></canvas>
+              <div style="font-size:12.5px; color:#475569;">
+                上傳照片會等比例縮放並補灰邊（<code>RGB 114</code>）以避免人臉變形。由於模型針對正面／半正面與中近距離人臉從零訓練，若遇極端側臉或遠景群聚小臉，可嘗試適度調低信心度門檻觀察候選框。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 4：實驗數據與驗證 ==================== -->
+    <section id="view-metrics" class="view">
+      <div class="page-head">
+        <div>
+          <h2>實驗數據、評估圖表與瀏覽器端模型驗證</h2>
+          <p>所有圖表皆由真實訓練紀錄 JSON 透過原生 SVG 即時繪製，並提供一鍵實測驗證瀏覽器端推論與訓練模型之一致性。</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-run-selftest">執行全樣本即時驗證</button>
+      </div>
+
+      <div id="selftest-card" class="card" style="display:none;">
+        <h3 class="card-title" style="margin-bottom:8px;">瀏覽器端模型即時驗證結果</h3>
+        <div id="selftest-summary"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px;">DigitCNN-Lite（MNIST）：訓練／驗證收斂曲線</h3>
+        <div id="chart-mnist-curves" class="svg-wrap"></div>
+      </div>
+
+      <div class="two-col-cards">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px;">MNIST 測試集 10×10 混淆矩陣（n = 10,000）</h3>
+          <div id="chart-mnist-cm" class="svg-wrap"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px;">各數字類別 Precision / Recall / F1</h3>
+          <div class="table-scroll">
+            <table class="data-table num-table" id="tbl-mnist-class"></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px;">FaceDet-Micro（WIDER FACE）：多任務損失與驗證 AP / IoU 曲線</h3>
+        <div id="chart-face-curves" class="svg-wrap"></div>
+      </div>
+
+      <div class="two-col-cards">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px;">測試集 Precision–Recall 曲線（IoU ≥ 0.50）</h3>
+          <div id="chart-face-pr" class="svg-wrap"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px;">WIDER FACE 關鍵評估輪次紀錄</h3>
+          <div class="table-scroll">
+            <table class="data-table num-table" id="tbl-face-epochs"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>人工智慧專題｜作業 2：深度學習之應用（DigitCNN-Lite &amp; FaceDet-Micro）</span>
+      <span>純前端靜態展示版｜所有推論均於本機瀏覽器執行</span>
+    </div>
+  </footer>
+
+  <!-- Hidden test output sink for automated verification -->
+  <pre id="selftest-output" style="display:none;"></pre>
+
+  <!-- Data scripts (zero CORS, works offline & on GitHub Pages) -->
+  <script src="./js/data/digitWeights.js"></script>
+  <script src="./js/data/faceWeights.js"></script>
+  <script src="./js/data/sampleDigits.js"></script>
+  <script src="./js/data/sampleFaces.js"></script>
+  <script src="./js/data/metricsData.js"></script>
+
+  <!-- Inference engines -->
+  <script src="./js/engine/digitEngine.js"></script>
+  <script src="./js/engine/faceEngine.js"></script>
+
+  <!-- UI & SVG charts -->
+  <script src="./js/ui/charts.js"></script>
+  <script src="./js/ui/app.js"></script>
+</body>
+</html>
